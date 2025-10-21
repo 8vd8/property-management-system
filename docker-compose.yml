@@ -1,0 +1,47 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: property-management-mysql
+    restart: always
+    environment:
+      # 设置root密码
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-123456}
+      # 创建数据库
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-grad_wygl}
+      # 设置时区
+      TZ: Asia/Shanghai
+    ports:
+      # 映射端口到宿主机
+      - "${MYSQL_PORT:-3307}:3306"
+    volumes:
+      # 数据持久化
+      - mysql-data:/var/lib/mysql
+      # 初始化SQL脚本
+      - ./base-web/src/main/resources/sql/grad_wygl.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      # MySQL配置文件
+      - ./docker/mysql/conf/my.cnf:/etc/mysql/conf.d/my.cnf:ro
+    command:
+      # 设置字符集和排序规则
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # 设置默认认证插件
+      - --default-authentication-plugin=mysql_native_password
+    networks:
+      - property-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-123456}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  # 定义数据卷
+  mysql-data:
+    driver: local
+
+networks:
+  # 定义网络
+  property-network:
+    driver: bridge
+
