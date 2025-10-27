@@ -212,9 +212,7 @@ public class UserController {
         if (StringUtils.isEmpty(parm.getUsername()) || StringUtils.isEmpty(parm.getPassword()) || StringUtils.isEmpty(parm.getUserType())) {
             return ResultUtils.error("用户名、密码或用户类型不能为空!");
         }
-        //加密后的密码
-        String encode = passwordEncoder.encode(parm.getPassword());
-        //spring security需要的token
+        //spring security需要的token（Spring Security会自动使用passwordEncoder验证密码）
         UsernamePasswordAuthenticationToken usernamePasswordAuthenticationToken = new UsernamePasswordAuthenticationToken(parm.getUsername() + ":" + parm.getUserType(), parm.getPassword());
         Authentication authenticate = authenticationManager.authenticate(usernamePasswordAuthenticationToken);
         SecurityContextHolder.getContext().setAuthentication(authenticate);

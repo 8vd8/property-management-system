@@ -33,6 +33,9 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     private CustomAccessDeineHandler customAccessDeineHandler;
     @Autowired
     private CheckTokenFilter checkTokenFilter;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+    
     @Bean
     public PasswordEncoder passwordEncoder(){
         return new BCryptPasswordEncoder();
@@ -59,7 +62,7 @@ public class SpringSecurityConfig extends WebSecurityConfigurerAdapter {
     //配置我们自定义的UserDetailService
     @Override
     protected void configure(AuthenticationManagerBuilder auth) throws Exception {
-        auth.userDetailsService(custometUserDetailService);
+        auth.userDetailsService(custometUserDetailService).passwordEncoder(passwordEncoder);
     }
 
     //注入AuthenticationManager
